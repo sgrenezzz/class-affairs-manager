@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>班级名单管理</title>
+    <!-- 字体 & 图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f0f4fa 0%, #e6edf5 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        /* 主卡片——模拟软件工程项目界面 */
+        .app-container {
+            max-width: 1200px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 2.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 20, 30, 0.25), 
+                        0 0 0 1px rgba(255, 255, 255, 0.6) inset;
+            padding: 2rem 2rem 2rem 2rem;
+            transition: all 0.2s ease;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        /* 项目头部 */
+        .project-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .logo-badge {
+            background: #1e3a5f;
+            background: linear-gradient(135deg, #1e3a5f 0%, #0a2647 100%);
+            width: 3.5rem;
+            height: 3.5rem;
+            border-radius: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 12px 18px -8px rgba(10, 38, 71, 0.4);
+        }
+
+        .logo-badge i {
+            font-size: 2rem;
+            color: #fff;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+        }
+
+        .title-section h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: #0a2647;
+            line-height: 1.2;
+        }
+
+        .title-section .subhead {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #4a5c72;
+            margin-top: 0.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .title-section .subhead i {
+            font-size: 0.8rem;
+            color: #2e7daf;
+        }
+
+        /* 统计卡片 */
+        .stats-row {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            flex: 1 1 180px;
+            background: #ffffff;
+            padding: 1.2rem 1.5rem;
+            border-radius: 1.6rem;
+            box-shadow: 0 8px 18px -6px rgba(0, 20, 30, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 16px 24px -8px rgba(10, 38, 71, 0.15), 0 0 0 1px rgba(30, 58, 95, 0.05);
+        }
+
+        .stat-icon {
+            background: #eef4fe;
+            width: 3rem;
+            height: 3rem;
+            border-radius: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #1e3a5f;
+            font-size: 1.5rem;
+        }
+
+        .stat-content h3 {
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: #556b82;
+        }
+
+        .stat-content .value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #0a2647;
+            line-height: 1.2;
+        }
+
+        /* 操作栏 —— 搜索、筛选、添加 */
+        .action-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-bottom: 2rem;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .search-filter {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            flex: 2 1 400px;
+        }
+
+        .search-wrapper {
+            flex: 1 1 240px;
+            position: relative;
+        }
+
+        .search-wrapper i {
+            position: absolute;
+            left: 1.2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #7a8ea3;
+            font-size: 1rem;
+        }
+
+        .search-wrapper input {
+            width: 100%;
+            padding: 0.9rem 1.2rem 0.9rem 2.8rem;
+            border: none;
+            background: #ffffff;
+            border-radius: 1.4rem;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02), 0 0 0 1px rgba(0, 0, 0, 0.03);
+            transition: all 0.2s ease;
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            font-weight: 450;
+            color: #0a2647;
+        }
+
+        .search-wrapper input:focus {
+            outline: none;
+            box-shadow: 0 8px 18px -8px rgba(30, 58, 95, 0.2), 0 0 0 2px #1e3a5f inset;
+            background: #ffffff;
+        }
+
+        .search-wrapper input::placeholder {
+            color: #90a4b8;
+            font-weight: 400;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            background: rgba(255, 255, 255, 0.6);
+            padding: 0.3rem;
+            border-radius: 2rem;
+            backdrop-filter: blur(5px);
+        }
+
+        .filter-btn {
+            padding: 0.7rem 1.4rem;
+            border: none;
+            background: transparent;
+            border-radius: 2rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #4a5c72;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            white-space: nowrap;
+        }
+
+        .filter-btn i {
+            font-size: 0.85rem;
+        }
+
+        .filter-btn.active {
+            background: #1e3a5f;
+            color: white;
+            box-shadow: 0 8px 12px -6px rgba(30, 58, 95, 0.3);
+        }
+
+        .filter-btn:hover:not(.active) {
+            background: rgba(30, 58, 95, 0.08);
+            color: #0a2647;
+        }
+
+        .btn-add {
+            background: #1e3a5f;
+            background: linear-gradient(135deg, #1e3a5f 0%, #14314e 100%);
+            border: none;
+            padding: 0.9rem 1.8rem;
+            border-radius: 2rem;
+            color: white;
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            cursor: pointer;
+            box-shadow: 0 12px 18px -8px rgba(10, 38, 71, 0.4);
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-add i {
+            font-size: 1rem;
+        }
+
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 18px 24px -8px rgba(10, 38, 71, 0.5);
+            background: linear-gradient(135deg, #254b71 0%, #1a3a5a 100%);
+        }
+
+        .btn-add:active {
+            transform: translateY(0);
+            box-shadow: 0 8px 14px -6px rgba(10, 38, 71, 0.4);
+        }
+
+        /* 表格区域 */
+        .table-wrapper {
+            background: #ffffff;
+            border-radius: 1.8rem;
+            box-shadow: 0 8px 24px -8px rgba(0, 20, 30, 0.06), 0 0 0 1px rgba(0, 0, 0, 0.02);
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            margin-bottom: 1.8rem;
+        }
+
+        .student-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+        }
+
+        .student-table th {
+            text-align: left;
+            padding: 1.1rem 1.2rem;
+            background: #f9fcff;
+            font-weight: 600;
+            color: #2d4055;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid #e4ecf5;
+        }
+
+        .student-table td {
+            padding: 1rem 1.2rem;
+            border-bottom: 1px solid #ecf2f9;
+            color: #1e2e3f;
+            font-weight: 450;
+            vertical-align: middle;
+        }
+
+        .student-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .student-table tbody tr {
+            transition: background 0.15s ease;
+        }
+
+        .student-table tbody tr:hover {
+            background: #f5faff;
+        }
+
+        /* 头像 + 名字 组合 */
+        .student-info {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+        }
+
+        .avatar {
+            width: 2.4rem;
+            height: 2.4rem;
+            background: #dbeafe;
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: #1e3a5f;
+            font-size: 1rem;
+            text-transform: uppercase;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+            border: 1px solid rgba(30, 58, 95, 0.1);
+        }
+
+        .student-name {
+            font-weight: 600;
+            color: #0a2647;
+        }
+
+        /* 状态标签 */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.35rem 0.9rem;
+            border-radius: 2rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            background: #e9f2fa;
+            color: #1e3a5f;
+            gap: 0.3rem;
+            white-space: nowrap;
+        }
+
+        .status-badge.active {
+            background: #e2f0e6;
+            color: #0f6e3f;
+        }
+
+        .status-badge.leave {
+            background: #fff3e0;
+            color: #b45b0a;
+        }
+
+        .status-badge i {
+            font-size: 0.7rem;
+        }
+
+        /* 邮箱列 */
+        .email-cell {
+            color: #3e5a76;
+            font-size: 0.9rem;
+        }
+
+        /* 操作按钮 */
+        .action-btn {
+            background: transparent;
+            border: none;
+            color: #8ba0b5;
+            width: 2.2rem;
+            height: 2.2rem;
+            border-radius: 0.8rem;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+
+        .action-btn.delete:hover {
+            background: #fee9e7;
+            color: #c73f2c;
+        }
+
+        .action-btn:hover {
+            background: #ecf3fa;
+            color: #1e3a5f;
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1.5rem;
+            color: #7a8ea3;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            color: #cbdae8;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state p {
+            font-size: 1rem;
+            font-weight: 450;
+        }
+
+        /* 项目底部——软件工程特色 */
+        .project-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: #60758b;
+            padding-top: 0.5rem;
+            border-top: 1px solid rgba(0, 0, 0, 0.03);
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .badge-version {
+            background: #e9f0f8;
+            padding: 0.25rem 0.9rem;
+            border-radius: 2rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .badge-version i {
+            font-size: 0.7rem;
+            color: #1e3a5f;
+        }
+
+        .dev-note {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .dev-note i {
+            color: #3e6b9c;
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 760px) {
+            .app-container {
+                padding: 1.5rem;
+                border-radius: 1.8rem;
+            }
+
+            .title-section h1 {
+                font-size: 1.5rem;
+            }
+
+            .action-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-filter {
+                flex-direction: column;
+            }
+
+            .filter-group {
+                justify-content: center;
+            }
+
+            .btn-add {
+                justify-content: center;
+            }
+
+            .student-table th,
+            .student-table td {
+                padding: 0.9rem 0.8rem;
+            }
+
+            .student-table th:nth-child(4),
+            .student-table td:nth-child(4) {
+                display: none; /* 邮箱在移动端隐藏 */
+            }
+
+            .stats-row {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .student-table th:nth-child(3),
+            .student-table td:nth-child(3) {
+                display: none; /* 状态在极小屏隐藏 */
+            }
+
+            .student-table th,
+            .student-table td {
+                padding: 0.7rem 0.6rem;
+                font-size: 0.85rem;
+            }
+
+            .avatar {
+                width: 2rem;
+                height: 2rem;
+                font-size: 0.85rem;
+            }
+
+            .action-btn {
+                width: 1.8rem;
+                height: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- 头部 -->
+        <div class="project-header">
+            <div class="logo-badge">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="title-section">
+                <h1>班级名单管理</h1>
+            </div>
+        </div>
+
+        <!-- 统计卡片 -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-user-graduate"></i></div>
+                <div class="stat-content">
+                    <h3>学生总数</h3>
+                    <div class="value" id="totalCount">0</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-user-check"></i></div>
+                <div class="stat-content">
+                    <h3>在读</h3>
+                    <div class="value" id="activeCount">0</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-user-clock"></i></div>
+                <div class="stat-content">
+                    <h3>请假/休学</h3>
+                    <div class="value" id="leaveCount">0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 操作栏: 搜索 + 筛选 + 添加 -->
+        <div class="action-bar">
+            <div class="search-filter">
+                <div class="search-wrapper">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="搜索姓名、学号或邮箱..." autocomplete="off">
+                </div>
+                <div class="filter-group" id="filterGroup">
+                    <button class="filter-btn active" data-filter="all"><i class="fas fa-list-ul"></i>全部</button>
+                    <button class="filter-btn" data-filter="active"><i class="fas fa-check-circle"></i>在读</button>
+                    <button class="filter-btn" data-filter="leave"><i class="fas fa-clock"></i>请假/休学</button>
+                </div>
+            </div>
+            <button class="btn-add" id="addStudentBtn">
+                <i class="fas fa-plus-circle"></i> 添加学生
+            </button>
+        </div>
+
+        <!-- 表格区域 -->
+        <div class="table-wrapper">
+            <table class="student-table">
+                <thead>
+                    <tr>
+                        <th>学生</th>
+                        <th>学号</th>
+                        <th>状态</th>
+                        <th>邮箱</th>
+                        <th style="width: 70px; text-align: center;">操作</th>
+                    </tr>
+                </thead>
+                <tbody id="studentTableBody">
+                    <!-- JS 动态渲染 -->
+                </tbody>
+            </table>
+            <!-- 空状态 (由JS控制显示/隐藏) -->
+            <div class="empty-state" id="emptyState" style="display: none;">
+                <i class="fas fa-user-slash"></i>
+                <p>没有找到匹配的学生记录</p>
+            </div>
+        </div>
+
+    <script>
+        // ---------- 数据模型 ----------
+        // 默认初始学生名单 (体现软件工程典型示例)
+        const defaultStudents = [
+            { id: 'S2024001', name: '张逸凡', status: 'active', email: 'yifan.zhang@univ.edu' },
+            { id: 'S2024002', name: '李雨桐', status: 'active', email: 'yutong.li@univ.edu' },
+            { id: 'S2024003', name: '王思远', status: 'leave', email: 'siyuan.wang@univ.edu' },
+            { id: 'S2024004', name: '陈欣然', status: 'active', email: 'xinran.chen@univ.edu' },
+            { id: 'S2024005', name: '刘子涵', status: 'active', email: 'zihan.liu@univ.edu' },
+            { id: 'S2024006', name: '赵宇轩', status: 'leave', email: 'yuxuan.zhao@univ.edu' },
+            { id: 'S2024007', name: '孙雅静', status: 'active', email: 'yajing.sun@univ.edu' },
+            { id: 'S2024008', name: '周子豪', status: 'active', email: 'zihao.zhou@univ.edu' }
+        ];
+
+        // 状态映射
+        const statusMap = {
+            active: { label: '在读', className: 'active', icon: 'fa-check-circle' },
+            leave: { label: '请假/休学', className: 'leave', icon: 'fa-clock' }
+        };
+
+        // ---------- 应用状态 ----------
+        let students = [];            // 当前学生列表 (从localStorage加载或默认)
+        let currentFilter = 'all';   // 'all', 'active', 'leave'
+        let searchQuery = '';        // 搜索关键词
+
+        // DOM 元素
+        const tbody = document.getElementById('studentTableBody');
+        const emptyState = document.getElementById('emptyState');
+        const totalCountEl = document.getElementById('totalCount');
+        const activeCountEl = document.getElementById('activeCount');
+        const leaveCountEl = document.getElementById('leaveCount');
+        const searchInput = document.getElementById('searchInput');
+        const filterGroup = document.getElementById('filterGroup');
+        const addBtn = document.getElementById('addStudentBtn');
+
+        // ---------- 初始化 / 加载数据 ----------
+        function loadStudentsFromStorage() {
+            const stored = localStorage.getItem('class_roster_students');
+            if (stored) {
+                try {
+                    const parsed = JSON.parse(stored);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        students = parsed;
+                        return;
+                    }
+                } catch (e) {
+                    console.warn('读取本地存储失败，使用默认数据');
+                }
+            }
+            // 默认数据
+            students = [...defaultStudents];
+            saveToStorage();
+        }
+
+        // 保存到 localStorage
+        function saveToStorage() {
+            localStorage.setItem('class_roster_students', JSON.stringify(students));
+        }
+
+        // ---------- 渲染表格 + 更新统计 ----------
+        function render() {
+            // 1. 根据搜索和筛选得到过滤后的列表
+            const filtered = students.filter(student => {
+                // 筛选状态
+                if (currentFilter === 'active' && student.status !== 'active') return false;
+                if (currentFilter === 'leave' && student.status !== 'leave') return false;
+
+                // 搜索 (姓名、学号、邮箱)
+                if (searchQuery.trim() !== '') {
+                    const q = searchQuery.trim().toLowerCase();
+                    return (
+                        student.name.toLowerCase().includes(q) ||
+                        student.id.toLowerCase().includes(q) ||
+                        student.email.toLowerCase().includes(q)
+                    );
+                }
+                return true;
+            });
+
+            // 2. 渲染表格
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.style.display = 'block';
+            } else {
+                emptyState.style.display = 'none';
+                tbody.innerHTML = filtered.map(student => {
+                    const status = statusMap[student.status] || statusMap.active;
+                    const initial = student.name.charAt(0).toUpperCase();
+                    return `
+                        <tr data-id="${student.id}">
+                            <td>
+                                <div class="student-info">
+                                    <div class="avatar">${initial}</div>
+                                    <span class="student-name">${escapeHtml(student.name)}</span>
+                                </div>
+                            </td>
+                            <td>${escapeHtml(student.id)}</td>
+                            <td>
+                                <span class="status-badge ${status.className}">
+                                    <i class="fas ${status.icon}"></i> ${status.label}
+                                </span>
+                            </td>
+                            <td class="email-cell">${escapeHtml(student.email)}</td>
+                            <td style="text-align: center;">
+                                <button class="action-btn delete" data-id="${student.id}" title="删除学生">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            // 3. 更新统计卡片 (基于全部学生，不受筛选影响，但显示真实数量)
+            const total = students.length;
+            const activeTotal = students.filter(s => s.status === 'active').length;
+            const leaveTotal = students.filter(s => s.status === 'leave').length;
+            totalCountEl.textContent = total;
+            activeCountEl.textContent = activeTotal;
+            leaveCountEl.textContent = leaveTotal;
+
+            // 4. 重新绑定删除按钮事件 (事件委托也可以，但这里直接重新绑定更简单)
+            document.querySelectorAll('.action-btn.delete').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const id = btn.dataset.id;
+                    deleteStudent(id);
+                });
+            });
+        }
+
+        // 简单的转义，防止XSS (虽然数据是本地生成的，但良好实践)
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // ---------- 删除学生 ----------
+        function deleteStudent(id) {
+            // 弹出确认框
+            if (!confirm(`确定要删除学生 "${students.find(s => s.id === id)?.name || id}" 吗？`)) return;
+
+            students = students.filter(s => s.id !== id);
+            saveToStorage();
+            render();
+        }
+
+        // ---------- 添加新学生 (模拟弹窗表单，但为了简洁使用prompt，实际项目会用模态框) ----------
+        // 为了让项目更真实，我们使用简单的 prompt 链，并自动生成学号
+        function addNewStudent() {
+            // 姓名
+            const name = prompt('请输入学生姓名：');
+            if (!name || name.trim() === '') {
+                if (name !== null) alert('姓名不能为空');
+                return;
+            }
+
+            // 邮箱
+            let email = prompt('请输入邮箱地址：');
+            if (email === null) return; // 取消
+            email = email.trim();
+            if (email === '') {
+                alert('邮箱不能为空');
+                return;
+            }
+            // 简单验证邮箱格式
+            if (!email.includes('@') || !email.includes('.')) {
+                alert('请输入有效的邮箱地址');
+                return;
+            }
+
+            // 生成学号: 基于当前年份和已有学号最大值递增 (简单实现)
+            const prefix = 'S2024';
+            let maxNum = 0;
+            students.forEach(s => {
+                if (s.id.startsWith(prefix)) {
+                    const num = parseInt(s.id.slice(prefix.length), 10);
+                    if (!isNaN(num) && num > maxNum) maxNum = num;
+                }
+            });
+            const newNum = (maxNum + 1).toString().padStart(3, '0');
+            const newId = prefix + newNum;
+
+            // 状态默认为 active
+            const newStudent = {
+                id: newId,
+                name: name.trim(),
+                status: 'active',
+                email: email
+            };
+
+            students.push(newStudent);
+            saveToStorage();
+            render();
+
+            // 如果当前筛选不是all或者搜索框有内容，最好重置一下让用户看到新学生
+            if (currentFilter !== 'all' || searchQuery !== '') {
+                // 重置筛选与搜索 (并更新UI)
+                currentFilter = 'all';
+                searchQuery = '';
+                searchInput.value = '';
+                updateFilterButtons();
+                render();
+            }
+        }
+
+        // 更新筛选按钮激活状态
+        function updateFilterButtons() {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                const filter = btn.dataset.filter;
+                if (filter === currentFilter) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+        }
+
+        // ---------- 事件绑定 ----------
+        function bindEvents() {
+            // 搜索框输入 (实时搜索)
+            searchInput.addEventListener('input', (e) => {
+                searchQuery = e.target.value;
+                render();
+            });
+
+            // 筛选按钮
+            filterGroup.addEventListener('click', (e) => {
+                const btn = e.target.closest('.filter-btn');
+                if (!btn) return;
+                const filter = btn.dataset.filter;
+                if (filter === currentFilter) return;
+                currentFilter = filter;
+                updateFilterButtons();
+                render();
+            });
+
+            // 添加学生按钮
+            addBtn.addEventListener('click', addNewStudent);
+        }
+
+        // ---------- 启动应用 ----------
+        function init() {
+            loadStudentsFromStorage();
+            bindEvents();
+            render();
+        }
+
+        init();
+
+        // 可选: 暴露到全局用于调试，但不必须
+    </script>
+</body>
+</html>

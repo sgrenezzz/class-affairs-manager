@@ -1,0 +1,17 @@
+# Python 虚拟环境与缓存
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+
+# 本地环境与编辑器文件
+.env
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# WorkBuddy 项目数据
+.workbuddy/

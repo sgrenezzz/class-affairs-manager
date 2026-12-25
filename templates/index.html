@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>班级事务管理系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- 头部 -->
+        <div class="project-header">
+            <div class="logo-badge">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="title-section">
+                <h1>班级事务管理系统</h1>
+                <div class="subhead"><i class="fas fa-circle"></i> 班级事务 · 学生 · 学院 · 专业管理</div>
+            </div>
+            <div class="header-user">
+                <span class="user-name"><i class="fas fa-user-circle"></i> {{ username }}</span>
+                <a class="btn-logout" href="{{ url_for('logout') }}" title="退出登录">
+                    <i class="fas fa-sign-out-alt"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- 导航标签 -->
+        <nav class="main-nav">
+            <button class="nav-tab active" data-view="affairs"><i class="fas fa-clipboard-list"></i> 班级事务</button>
+            <button class="nav-tab" data-view="students"><i class="fas fa-users"></i> 学生名单</button>
+            <button class="nav-tab" data-view="colleges"><i class="fas fa-university"></i> 学院管理</button>
+            <button class="nav-tab" data-view="majors"><i class="fas fa-graduation-cap"></i> 专业管理</button>
+        </nav>
+
+        <!-- 视图0：班级事务（fetch / JSON 渲染 / 表单提交） -->
+        <section class="view" id="view-affairs">
+            <div class="stats-row">
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-clipboard-list"></i></div>
+                    <div class="stat-content"><h3>事务总数</h3><div class="value" id="affairTotalCount">0</div></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-clock"></i></div>
+                    <div class="stat-content"><h3>待办</h3><div class="value" id="affairPendingCount">0</div></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-spinner"></i></div>
+                    <div class="stat-content"><h3>进行中</h3><div class="value" id="affairOngoingCount">0</div></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+                    <div class="stat-content"><h3>已完成</h3><div class="value" id="affairDoneCount">0</div></div>
+                </div>
+            </div>
+
+            <div class="action-bar">
+                <div class="search-filter">
+                    <div class="search-wrapper">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="affairSearchInput" placeholder="搜索事务标题或描述..." autocomplete="off">
+                    </div>
+                    <select class="select-filter" id="affairTypeFilter">
+                        <option value="">全部类型</option>
+                        <option value="通知">通知</option>
+                        <option value="活动">活动</option>
+                        <option value="作业">作业</option>
+                        <option value="会议">会议</option>
+                        <option value="其他">其他</option>
+                    </select>
+                    <div class="filter-group" id="affairFilterGroup">
+                        <button class="filter-btn active" data-filter="all"><i class="fas fa-list-ul"></i>全部</button>
+                        <button class="filter-btn" data-filter="pending"><i class="fas fa-clock"></i>待办</button>
+                        <button class="filter-btn" data-filter="ongoing"><i class="fas fa-spinner"></i>进行中</button>
+                        <button class="filter-btn" data-filter="done"><i class="fas fa-check-circle"></i>已完成</button>
+                    </div>
+                </div>
+                <button class="btn-add" id="addAffairBtn">
+                    <i class="fas fa-plus-circle"></i> 新增事务
+                </button>
+            </div>
+
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>事务标题</th>
+                            <th>类型</th>
+                            <th style="text-align:center;">状态</th>
+                            <th>发布人</th>
+                            <th>创建时间</th>
+                            <th style="width: 110px; text-align: center;">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="affairTableBody"></tbody>
+                </table>
+                <div class="empty-state" id="affairEmpty" style="display: none;">
+                    <i class="fas fa-clipboard-list"></i>
+                    <p id="affairEmptyText">还没有事务，点击右上角「新增事务」</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 视图1：学生名单 -->
+        <section class="view" id="view-students" hidden>
+            <!-- 统计卡片 -->
+            <div class="stats-row">
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-user-graduate"></i></div>
+                    <div class="stat-content">
+                        <h3>学生总数</h3>
+                        <div class="value" id="totalCount">0</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-user-check"></i></div>
+                    <div class="stat-content">
+                        <h3>在读</h3>
+                        <div class="value" id="activeCount">0</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-user-clock"></i></div>
+                    <div class="stat-content">
+                        <h3>请假/休学</h3>
+                        <div class="value" id="leaveCount">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 操作栏 -->
+            <div class="action-bar">
+                <div class="search-filter">
+                    <div class="search-wrapper">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchInput" placeholder="搜索姓名、学号或邮箱..." autocomplete="off">
+                    </div>
+                    <div class="filter-group" id="filterGroup">
+                        <button class="filter-btn active" data-filter="all"><i class="fas fa-list-ul"></i>全部</button>
+                        <button class="filter-btn" data-filter="active"><i class="fas fa-check-circle"></i>在读</button>
+                        <button class="filter-btn" data-filter="leave"><i class="fas fa-clock"></i>请假/休学</button>
+                    </div>
+                </div>
+                <button class="btn-add" id="addStudentBtn">
+                    <i class="fas fa-plus-circle"></i> 添加学生
+                </button>
+            </div>
+
+            <!-- 学生表格 -->
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>学生</th>
+                            <th>学号</th>
+                            <th>学院</th>
+                            <th>专业</th>
+                            <th>状态</th>
+                            <th>邮箱</th>
+                            <th style="width: 110px; text-align: center;">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentTableBody"></tbody>
+                </table>
+                <div class="empty-state" id="studentEmpty" style="display: none;">
+                    <i class="fas fa-user-slash"></i>
+                    <p id="studentEmptyText">没有找到匹配的学生记录</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 视图2：学院管理 -->
+        <section class="view" id="view-colleges" hidden>
+            <div class="action-bar">
+                <p class="view-desc"><i class="fas fa-info-circle"></i> 学院是学生的第一级归属，可下设多个专业。</p>
+                <button class="btn-add" id="addCollegeBtn">
+                    <i class="fas fa-plus-circle"></i> 添加学院
+                </button>
+            </div>
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>学院名称</th>
+                            <th style="text-align:center;">专业数</th>
+                            <th style="text-align:center;">学生数</th>
+                            <th style="width: 110px; text-align: center;">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="collegeTableBody"></tbody>
+                </table>
+                <div class="empty-state" id="collegeEmpty" style="display: none;">
+                    <i class="fas fa-university"></i>
+                    <p>还没有学院，点击右上角「添加学院」</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 视图3：专业管理 -->
+        <section class="view" id="view-majors" hidden>
+            <div class="action-bar">
+                <div class="search-filter">
+                    <select class="select-filter" id="majorCollegeFilter">
+                        <option value="">全部学院</option>
+                    </select>
+                </div>
+                <button class="btn-add" id="addMajorBtn">
+                    <i class="fas fa-plus-circle"></i> 添加专业
+                </button>
+            </div>
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>专业名称</th>
+                            <th>所属学院</th>
+                            <th style="text-align:center;">学生数</th>
+                            <th style="width: 110px; text-align: center;">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="majorTableBody"></tbody>
+                </table>
+                <div class="empty-state" id="majorEmpty" style="display: none;">
+                    <i class="fas fa-graduation-cap"></i>
+                    <p>还没有专业，点击右上角「添加专业」</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 底部 -->
+        <div class="project-footer">
+            <div class="dev-note">
+                <i class="fas fa-database"></i>
+                <span>后端 Flask + SQLite · 开发阶段</span>
+            </div>
+            <div class="badge-version">
+                <i class="fas fa-code-branch"></i> v1.2
+            </div>
+        </div>
+    </div>
+
+    <!-- 事务 模态框 -->
+    <div class="modal-mask" id="affairModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="affairModalTitle">新增事务</h2>
+                <button class="modal-close" data-close="affairModal"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="affairForm" novalidate>
+                <input type="hidden" id="affairId" value="">
+                <div class="form-field">
+                    <label for="affairTitleInput">事务标题 <span class="required">*</span></label>
+                    <input type="text" id="affairTitleInput" placeholder="如：期末复习安排" autocomplete="off">
+                </div>
+                <div class="form-row">
+                    <div class="form-field">
+                        <label for="affairTypeSelect">事务类型</label>
+                        <select id="affairTypeSelect">
+                            <option value="通知">通知</option>
+                            <option value="活动">活动</option>
+                            <option value="作业">作业</option>
+                            <option value="会议">会议</option>
+                            <option value="其他">其他</option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label for="affairStatusSelect">状态</label>
+                        <select id="affairStatusSelect">
+                            <option value="pending">待办</option>
+                            <option value="ongoing">进行中</option>
+                            <option value="done">已完成</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-field">
+                    <label for="affairDescInput">事务描述</label>
+                    <textarea id="affairDescInput" rows="3" placeholder="补充说明（可选）"></textarea>
+                </div>
+                <p class="form-error" id="affairFormError" style="display:none;"></p>
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" data-close="affairModal">取消</button>
+                    <button type="submit" class="btn-save">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 学生 模态框 -->
+    <div class="modal-mask" id="studentModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="studentModalTitle">添加学生</h2>
+                <button class="modal-close" data-close="studentModal"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="studentForm" novalidate>
+                <input type="hidden" id="studentId" value="">
+                <div class="form-field">
+                    <label for="nameInput">姓名 <span class="required">*</span></label>
+                    <input type="text" id="nameInput" placeholder="请输入姓名" autocomplete="off">
+                </div>
+                <div class="form-field">
+                    <label for="emailInput">邮箱 <span class="required">*</span></label>
+                    <input type="email" id="emailInput" placeholder="name@univ.edu" autocomplete="off">
+                </div>
+                <div class="form-row">
+                    <div class="form-field">
+                        <label for="collegeSelect">学院 <span class="required">*</span></label>
+                        <select id="collegeSelect"></select>
+                    </div>
+                    <div class="form-field">
+                        <label for="majorSelect">专业 <span class="required">*</span></label>
+                        <select id="majorSelect"></select>
+                    </div>
+                </div>
+                <div class="form-field">
+                    <label for="statusSelect">状态</label>
+                    <select id="statusSelect">
+                        <option value="active">在读</option>
+                        <option value="leave">请假/休学</option>
+                    </select>
+                </div>
+                <p class="form-error" id="studentFormError" style="display:none;"></p>
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" data-close="studentModal">取消</button>
+                    <button type="submit" class="btn-save">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 学院 模态框 -->
+    <div class="modal-mask" id="collegeModal">
+        <div class="modal modal-sm">
+            <div class="modal-header">
+                <h2 id="collegeModalTitle">添加学院</h2>
+                <button class="modal-close" data-close="collegeModal"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="collegeForm" novalidate>
+                <input type="hidden" id="collegeId" value="">
+                <div class="form-field">
+                    <label for="collegeNameInput">学院名称 <span class="required">*</span></label>
+                    <input type="text" id="collegeNameInput" placeholder="如：软件工程学院" autocomplete="off">
+                </div>
+                <p class="form-error" id="collegeFormError" style="display:none;"></p>
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" data-close="collegeModal">取消</button>
+                    <button type="submit" class="btn-save">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 专业 模态框 -->
+    <div class="modal-mask" id="majorModal">
+        <div class="modal modal-sm">
+            <div class="modal-header">
+                <h2 id="majorModalTitle">添加专业</h2>
+                <button class="modal-close" data-close="majorModal"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="majorForm" novalidate>
+                <input type="hidden" id="majorId" value="">
+                <div class="form-field">
+                    <label for="majorNameInput">专业名称 <span class="required">*</span></label>
+                    <input type="text" id="majorNameInput" placeholder="如：软件工程" autocomplete="off">
+                </div>
+                <div class="form-field">
+                    <label for="majorCollegeSelect">所属学院 <span class="required">*</span></label>
+                    <select id="majorCollegeSelect"></select>
+                </div>
+                <p class="form-error" id="majorFormError" style="display:none;"></p>
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" data-close="majorModal">取消</button>
+                    <button type="submit" class="btn-save">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
